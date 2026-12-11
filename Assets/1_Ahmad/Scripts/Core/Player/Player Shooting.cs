@@ -20,16 +20,29 @@ public class PlayerShooting : MonoBehaviour
             _weapon.SetOwnerStats(_statsComponent.Stats);
     }
 
-    private void Update()
+    private void LateUpdate()
     {
         HandleShooting();
     }
 
+    public bool CollectEmberProjector(EmberProjector reward)
+    {
+        if (_weapon == null || reward == null) return false;
+        _weapon.EquipEmberProjector(reward);
+        return true;
+    }
+
     private void HandleShooting()
     {
-        if (_inputHandler.shoot && !_playerMovement.IsRolling)
-        {
+        if (_weapon == null) return;
+        if (_inputHandler.shoot && !_playerMovement.IsRolling && Time.deltaTime > 0f)
             _weapon.Shoot();
-        }
+        else
+            _weapon.ReleaseTrigger();
+    }
+
+    private void OnDisable()
+    {
+        if (_weapon != null) _weapon.ReleaseTrigger();
     }
 }

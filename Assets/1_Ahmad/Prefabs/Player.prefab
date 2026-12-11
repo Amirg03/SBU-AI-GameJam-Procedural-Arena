@@ -499,7 +499,7 @@ MonoBehaviour:
   _bulletPrefab: {fileID: 5480272470971086841, guid: c402f3893f25b7046868f3962d269de6, type: 3}
   _hitMask:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 4160
   _drawRayGizmos: 1
   _weaponForwardColor: {r: 0, g: 1, b: 0, a: 1}
   _gizmoRayLength: 25

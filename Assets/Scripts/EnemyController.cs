@@ -10,10 +10,12 @@ public class EnemyController : MonoBehaviour
     // تنظیمات نوع دشمن
     public enum EnemyType { Melee, Ranged }
     public EnemyType type = EnemyType.Melee;
+    [SerializeField] private bool alwaysPursuePlayer;
 
     [Header("Combat Settings")]
     public GameObject bulletPrefab;
     public Transform firePoint;
+    [SerializeField, Min(0f)] private float meleeDamage = 10f;
     public float meleeAttackRange = 2f;
     public float rangeAttackRange = 2f;
     public float attackCooldown = 1.5f;
@@ -116,6 +118,15 @@ public class EnemyController : MonoBehaviour
     void DecideTarget()
     {
         GameObject p = GameObject.FindGameObjectWithTag("Player");
+        if (alwaysPursuePlayer)
+        {
+            playerTransform = p ? p.transform : null;
+            currentTarget = playerTransform;
+            currentAction = EnemyBrain.Action.AttackPlayer;
+            currentState = EnemyBrain.State.NearPlayer;
+            return;
+        }
+
         GameObject a = GameObject.FindGameObjectWithTag("Ally");
 
         if (p) playerTransform = p.transform; // ذخیره پلیر برای محاسبات فرار
@@ -148,6 +159,15 @@ public class EnemyController : MonoBehaviour
         else currentTarget = null; // در حالت فرار هدف خاصی برای حمله نداریم
     }
 
+    private System.Collections.IEnumerator ResolveSwipe(Transform target)
+    {
+        yield return new WaitForSeconds(MireWardenVisual.ContactTime);
+        if (!target || Vector3.Distance(transform.position, target.position) > meleeAttackRange + 1f)
+            yield break;
+        PlayerHealth health = target.GetComponent<PlayerHealth>();
+        if (health) health.TakeDamage(meleeDamage);
+    }
+
     void PerformAttack()
     {
         float reward = 0;
@@ -160,7 +180,12 @@ public class EnemyController : MonoBehaviour
             Debug.Log(gameObject.name + " Punched " + currentTarget.name);
             // وارد کردن دمیج واقعی
             PlayerHealth targetHealth = currentTarget.GetComponent<PlayerHealth>();
-            if (targetHealth) targetHealth.TakeDamage(10);
+            if (TryGetComponent(out MireWardenVisual zombie))
+            {
+                zombie.BeginSwipe();
+                StartCoroutine(ResolveSwipe(currentTarget));
+            }
+            else if (targetHealth) targetHealth.TakeDamage(meleeDamage);
 
             reward = (currentTarget.CompareTag("Player")) ? 10f : 2f;
         }

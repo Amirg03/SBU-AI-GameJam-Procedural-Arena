@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using NaughtyAttributes;
 using Unity.VisualScripting;
 
 [RequireComponent(typeof(EnemyBrain))]
@@ -51,7 +50,8 @@ public class Health : MonoBehaviour, IDamageable
     public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitNormal, bool isCritical)
     {
         TakeDamage(amount);
-        Debug.Log(_hitEffect == null);
+        if (amount > 0f && currentHealth > 0f && TryGetComponent(out MireWardenVisual zombie))
+            zombie.ReactToShot(hitPoint, hitNormal, isCritical);
         _hitEffect.PlayHitEffect(amount, isCritical);
     }
 

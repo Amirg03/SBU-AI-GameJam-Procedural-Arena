@@ -38,9 +38,15 @@ public class Weapon : MonoBehaviour
     [SerializeField] private Color _weaponForwardColor = Color.green;
     [SerializeField] private float _gizmoRayLength = 25f;
 
+    [Header("Fire weapon pickup")]
+    [SerializeField] private TMPro.TMP_Text _emberReadout;
     private float _nextTimeCanShoot;
     private Camera _mainCamera;
     private StatsContainer _ownerStats;
+    private EmberProjector _ember;
+    private Renderer[] _rifleRenderers;
+    private float _emberFuel;
+    private int _shownFuelTenths = -1;
 
     private void Start()
     {
@@ -54,8 +60,59 @@ public class Weapon : MonoBehaviour
         _ownerStats = ownerStats;
     }
 
+    public void EquipEmberProjector(EmberProjector prefab)
+    {
+        if (_ember == null)
+        {
+            _rifleRenderers = System.Array.FindAll(GetComponentsInChildren<MeshRenderer>(true), r => !r.forceRenderingOff);
+            _ember = Instantiate(prefab, transform);
+            Vector3 muzzle = _frontGun != null ? transform.InverseTransformPoint(_frontGun.position) : Vector3.forward;
+            Vector3 barrel = Vector3.ProjectOnPlane(muzzle, Vector3.up);
+            _ember.transform.localPosition = muzzle;
+            _ember.transform.localRotation = barrel.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(barrel, Vector3.up) : Quaternion.identity;
+            // Model origin = muzzle, grip center = 0.9 units behind it.
+            _ember.transform.localScale = Vector3.one * Mathf.Max(0.1f, barrel.magnitude / 0.9f);
+        }
+        _emberFuel += prefab.FuelSecondsPerCrate;
+        foreach (var renderer in _rifleRenderers) renderer.forceRenderingOff = true;
+        _ember.ShowModel(true);
+        RefreshEmberReadout();
+    }
+
+    private void RefreshEmberReadout()
+    {
+        if (_emberReadout == null) return;
+        int tenths = Mathf.CeilToInt(_emberFuel * 10f);
+        if (tenths == _shownFuelTenths) return;
+        _shownFuelTenths = tenths;
+        _emberReadout.gameObject.SetActive(tenths > 0);
+        if (tenths > 0) _emberReadout.SetText("FUEL   {0:0.0} s", tenths * 0.1f);
+    }
+
+    internal void ReleaseTrigger()
+    {
+        if (_ember != null) _ember.StopFlow();
+    }
+
+    private void OnDisable() => ReleaseTrigger();
+
     internal void Shoot()
     {
+        if (_emberFuel > 0f)
+        {
+            float used = Mathf.Min(Time.deltaTime, _emberFuel);
+            _ember.Flow(GetAimRay(), _hitMask, OwnerDamageMultiplier(), used);
+            _emberFuel -= used;
+            if (_emberFuel <= 0f)
+            {
+                _ember.ShowModel(false);
+                foreach (var renderer in _rifleRenderers) renderer.forceRenderingOff = false;
+                _nextTimeCanShoot = Time.time + 1f / Mathf.Max(0.1f, GetWeaponStat(_attacksPerSecondStat, 2f));
+            }
+            RefreshEmberReadout();
+            return;
+        }
         if (!CanShootNow())
             return;
 
@@ -160,11 +217,7 @@ public class Weapon : MonoBehaviour
         isCritical = false;
         float dmg = Mathf.Max(0f, GetWeaponStat(_damageStat, fallback: 10f));
 
-        float ownerDamageMult = 1f;
-        if (_ownerStats != null && _ownerDamageMultiplierStat != null)
-            ownerDamageMult = Mathf.Max(0f, _ownerStats.GetValue(_ownerDamageMultiplierStat, 1f));
-
-        dmg *= ownerDamageMult;
+        dmg *= OwnerDamageMultiplier();
 
         float critChance = Mathf.Clamp01(GetWeaponStat(_critChanceStat, fallback: 0.1f));
         float critMultiplier = Mathf.Max(1f, GetWeaponStat(_critMultiplierStat, fallback: 2f));
@@ -183,6 +236,12 @@ public class Weapon : MonoBehaviour
             return fallback;
 
         return _statsComponent.Stats.GetValue(def, fallback);
+    }
+
+    private float OwnerDamageMultiplier()
+    {
+        return _ownerStats != null && _ownerDamageMultiplierStat != null
+            ? Mathf.Max(0f, _ownerStats.GetValue(_ownerDamageMultiplierStat, 1f)) : 1f;
     }
 
     private void GetRay(out Ray ray)
@@ -211,9 +270,15 @@ public class Weapon : MonoBehaviour
             Ray mouseRay = _mainCamera.ScreenPointToRay(Input.mousePosition);
 
             Vector3 aimPoint;
+            float aimHeight = origin.y;
             if (Physics.Raycast(mouseRay, out var aimHit, 5000f, _hitMask))
             {
                 aimPoint = aimHit.point;
+                if (aimHit.collider.TryGetComponent<SupplyCrate>(out _))
+                {
+                    var bounds = aimHit.collider.bounds;
+                    aimHeight = Mathf.Clamp(origin.y, bounds.min.y + 0.05f, bounds.max.y - 0.05f);
+                }
             }
             else
             {
@@ -225,7 +290,7 @@ public class Weapon : MonoBehaviour
                     aimPoint = origin + transform.forward;
             }
 
-            aimPoint.y = origin.y;
+            aimPoint.y = aimHeight;
             Vector3 dir = aimPoint - origin;
             if (dir.sqrMagnitude < 0.0001f)
                 dir = transform.forward;

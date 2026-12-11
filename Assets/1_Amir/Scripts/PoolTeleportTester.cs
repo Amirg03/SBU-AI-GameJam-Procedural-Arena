@@ -7,6 +7,8 @@ public class PoolTeleportTester : MonoBehaviour
     [SerializeField] private ChildPoolTeleporter bigPool;
     [SerializeField] private ChildPoolTeleporter smallPool;
 
+    [SerializeField] private ArenaGroundscape groundscape;
+
     [Header("Grid")]
     [SerializeField] private float cellSize = 15f;
     [SerializeField] private int activeCellsX = 4;
@@ -29,9 +31,21 @@ public class PoolTeleportTester : MonoBehaviour
 
     private Vector2Int lastPlayerCell;
     private float timer;
+    private int supplyCrateMask;
+
+    private void Awake()
+    {
+        if (groundscape) groundscape.Initialize(cellSize);
+    }
 
     private void Start()
     {
+        supplyCrateMask = LayerMask.GetMask("SupplyCrate");
+        if (groundscape)
+        {
+            if (bigPool) bigPool.BindGround(groundscape);
+            if (smallPool) smallPool.BindGround(groundscape);
+        }
         lastPlayerCell = WorldToCell(transform.position);
         RefreshWindow(force: true);
     }
@@ -57,14 +71,16 @@ public class PoolTeleportTester : MonoBehaviour
 
     private void RefreshWindow(bool force)
     {
+        int w = Mathf.Max(1, activeCellsX);
+        int h = Mathf.Max(1, activeCellsZ);
+        if (groundscape) groundscape.Refresh(lastPlayerCell, w, h);
+
         if (bigPool == null || smallPool == null)
         {
             Debug.LogError("[GridCellPopulatorTracked] Pools not assigned.");
             return;
         }
 
-        int w = Mathf.Max(1, activeCellsX);
-        int h = Mathf.Max(1, activeCellsZ);
         int halfW = w / 2;
         int halfH = h / 2;
 
@@ -109,6 +125,8 @@ public class PoolTeleportTester : MonoBehaviour
             attempts++;
 
             Vector3 p = RandomPointInBoundsXZ(b);
+            if (Physics.CheckSphere(p + Vector3.up * 0.8f, 1.4f, supplyCrateMask, QueryTriggerInteraction.Ignore))
+                continue;
             if (pool.TryTeleportRandomTo(p.x, p.z, out Transform moved))
             {
                 // moved object now belongs to THIS cell

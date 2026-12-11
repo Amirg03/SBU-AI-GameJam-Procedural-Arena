@@ -4,13 +4,13 @@
 
 Procedural Arena began as a team project for the Shahid Beheshti University (SBU) AI Game Jam and has since been expanded with a habitat-aware procedural environment, three zombie archetypes, new environmental assets, and a collectible flamethrower.
 
-![Zombie encounter in the procedural arena](docs/screenshots/zombie-encounter.webp)
+![Zombie encounter in the procedural arena](docs/screenshots/SBU-gamejam2.webp)
 
 ## Gameplay
 
 Explore a stylized low-poly arena, survive increasingly challenging enemy waves, and develop your character through experience and upgrades. The environment is populated dynamically around the player, with meadows, clay patches, ponds, trees, rocks, flowers, cabins, and destructible supply crates.
 
-![Cinderwake flamethrower in action](docs/screenshots/cinderwake-combat.webp)
+![Cinderwake flamethrower in action](docs/screenshots/SBU-gamejam.webp)
 
 ## Key features
 

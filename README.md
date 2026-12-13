@@ -22,7 +22,10 @@ Arena began at the Shahid Beheshti University AI Game Jam. I’m [Amir Ghaemi](h
 
 ## Current build and next design pass
 
-The WebGL preview includes the Kaveh character with aim-relative movement animations, main and pause menus, and the updated combat encounters. Use **WASD** to move, the **mouse** to aim and fire, **Space** to roll, and **Esc** to pause.
+The WebGL preview includes the Kaveh character with aim-relative movement animations, main and pause menus, and the updated combat encounters. Pick a device on the opening screen.
+
+- **Mobile.** The left touch stick moves and the right stick aims and fires. Use the on-screen Roll and Pause buttons.
+- **Laptop.** Use **WASD**, the **mouse**, **Space**, and **Esc**, or play with a standard gamepad. Move with the left stick, aim and fire with the right stick, roll with the bottom face button, and pause with Start.
 
 My next design pass will focus on how waves teach enemy tells before combining them, how much time a player has to react to a closing escape route, and how often the flame projector changes a player's decision. Run length, causes of death, and weapon use are the first things I want to track in playtests.
 

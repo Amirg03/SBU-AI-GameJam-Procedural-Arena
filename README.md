@@ -1,34 +1,33 @@
 # Arena
 
-**A top-down survival shooter set in a procedurally generated, low-poly woodland.**
+**A top-down survival shooter where zombie formations and a shifting woodland arena make positioning matter.**
 
-Fight escalating zombie waves with a rifle, roll out of danger, and break supply crates for a fuel-limited flamethrower. Keep moving as enemies try to cut off your escape routes.
+[Play the WebGL demo](https://amirg03.github.io/SBU-AI-GameJam-Procedural-Arena/) · **Unity 6 / C#** · **In active development**
 
-![Kaveh fires a stream of flame at zombies near a waterfall in Arena](docs/screenshots/arena-flamethrower.png)
+Arena began at the Shahid Beheshti University AI Game Jam. I’m [Amir Ghaemi](https://github.com/Amirg03), and I’ve continued developing it as a portfolio project in gameplay systems, game AI, and procedural content generation.
 
-## Gameplay
+![Kaveh fires the flame projector during a zombie encounter by the lake](docs/screenshots/arena-flamethrower.png)
 
-- **Fight and reposition.** Aim with the mouse, fire with the left mouse button, move with **WASD**, and dodge with **Space**. Earn XP and level up as you survive.
-- **Watch the horde.** Standard zombies, MireBrutes, MireRunners, and Mirecap threaten different escape routes. Enemies can approach from multiple sides, and Mirecap can raise temporary spore walls.
-- **Make the fuel count.** Break a supply crate to collect the flame projector. Fuel drains while firing, and the rifle returns when it runs out.
-- **Read the terrain.** The arena streams meadows, clay patches, ponds, and scenery around the player. A large lake can occasionally change the routes available in a run.
+## Game design and gameplay systems
 
-## Development
+- **Movement under pressure.** The rifle and dodge roll give the player tools to open an escape route. Approaching enemies, terrain obstacles, and temporary spore walls make that route change during a fight.
+- **A temporary power spike.** Breaking a supply crate can give the player a fuel-limited flame projector. Fuel is spent while firing, so the player can use short bursts or commit to clearing a crowd. The rifle returns when the fuel runs out.
+- **Wave and enemy variety.** The wave system varies the mix of standard zombies, MireBrutes, MireRunners, and Mirecap. Runners telegraph a charge, and Mirecap warns the player before raising a wall ahead of their movement. The tells give the player time to change direction while preserving pressure from the rest of the wave.
 
-Arena began at the Shahid Beheshti University AI Game Jam. [Amir Ghaemi](https://github.com/Amirg03) continued developing the game after the jam.
+## Game AI and procedural generation
 
-The project is in active development. These screenshots show the current development version, including the updated Kaveh player model and main menu.
+- **Group tactics.** Melee zombies distribute approach angles around the player. They sometimes attempt a wider flank and try closer reachable positions when the NavMesh blocks the route. [Enemy movement](Assets/Scripts/EnemyController.cs) · [Enemy abilities](Assets/Scripts/ArenaEnemyTactics.cs)
+- **Encounter direction.** Wave size and enemy composition are configurable. Spawn selection accounts for the player’s movement and avoids placing enemies in water. [Wave controller](Assets/1_Amir/Scripts/AmirEnemyController.cs)
+- **Streamed terrain.** Seeded habitat generation places meadows, clay terrain, ponds, and occasional large lakes. Terrain and scenery stream around the player through object pools. Placement checks keep props out of lake footprints and reduce scenery overlap. [Terrain layout](Assets/1_Amir/Scripts/ArenaGroundLayout.cs) · [Scenery placement](Assets/1_Amir/Scripts/ChildPoolTeleporter.cs)
 
-![Arena main menu with Play, Settings, Controls, and Quit](docs/screenshots/arena-main-menu.png)
+## Current build and next design pass
 
-## Open in Unity
+The WebGL preview includes the Kaveh character with aim-relative movement animations, main and pause menus, and the updated combat encounters. Use **WASD** to move, the **mouse** to aim and fire, **Space** to roll, and **Esc** to pause.
 
-1. Clone this repository and open its project folder in Unity Hub.
-2. Use **Unity 6000.6.12f1** and wait for the assets to import.
-3. Open [Amir's Scene(haha).unity](Assets/1_Amir/Scenes/Amir%27s%20Scene%28haha%29.unity) and enter Play Mode.
+My next design pass will focus on how waves teach enemy tells before combining them, how much time a player has to react to a closing escape route, and how often the flame projector changes a player's decision. Run length, causes of death, and weapon use are the first things I want to track in playtests.
 
-## Implementation
+![Arena main menu](docs/screenshots/arena-main-menu.png)
 
-- [Ground layout](Assets/1_Amir/Scripts/ArenaGroundLayout.cs) and [terrain streaming](Assets/1_Amir/Scripts/ArenaGroundscape.cs) handle seeded habitat generation, terrain pooling, and lake-aware placement.
-- [Wave progression](Assets/1_Amir/Scripts/AmirEnemyController.cs) and [enemy tactics](Assets/Scripts/ArenaEnemyTactics.cs) control enemy composition and positioning.
-- The [flame projector](Assets/1_Amir/Foundry/EmberProjector.cs) handles the flame stream, fuel, and continuous damage.
+## Open the project in Unity
+
+Open the repository in **Unity 6000.6.12f1**, then load [Amir's Scene(haha).unity](Assets/1_Amir/Scenes/Amir%27s%20Scene%28haha%29.unity) and enter Play Mode.

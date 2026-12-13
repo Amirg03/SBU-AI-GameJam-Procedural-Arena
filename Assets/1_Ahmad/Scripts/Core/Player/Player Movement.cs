@@ -28,6 +28,41 @@ public class PlayerMovement : MonoBehaviour
     private bool _canRoll = true;
     private bool _isRolling = false;
     public bool IsRolling { get => _isRolling; }
+    private Vector3 groundVelocity;
+    private Vector3 straightHeading;
+    private float straightTime;
+
+    public bool TryGetStraightMovement(float seconds, out Vector3 velocity)
+    {
+        velocity = groundVelocity;
+        return isActiveAndEnabled && !_isRolling && straightTime >= seconds;
+    }
+
+    private void TrackGroundMovement(Vector3 from, bool rolled)
+    {
+        if (Time.deltaTime <= 0f) return;
+        groundVelocity = Vector3.ProjectOnPlane(transform.position - from, Vector3.up) / Time.deltaTime;
+        if (rolled || _isRolling || groundVelocity.sqrMagnitude < 1f)
+        {
+            straightTime = 0f;
+            straightHeading = Vector3.zero;
+            return;
+        }
+
+        Vector3 heading = groundVelocity.normalized;
+        if (Vector3.Dot(heading, straightHeading) < .94f)
+        {
+            straightHeading = heading;
+            straightTime = 0f;
+        }
+        straightTime += Time.deltaTime;
+    }
+
+    private void OnDisable()
+    {
+        groundVelocity = straightHeading = Vector3.zero;
+        straightTime = 0f;
+    }
     private float _rollTimeRemaining = 0f;
     private float RollTimer = 0f;
     private Vector3 _rollDirection = Vector3.forward;
@@ -150,6 +185,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         _isRolling = true;
+        ArenaSound.Play(ArenaCue.Roll, transform.position,.39f,.18f,2,false);
         _rollTimeRemaining = _rollAnimation.length;
         _canRoll = false;
         RollTimer = 0f;
@@ -164,6 +200,8 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        Vector3 from = transform.position;
+        bool rolled = _isRolling;
         HandleRoll();
         HandleMovement();
         HandleRotation();
@@ -175,5 +213,6 @@ public class PlayerMovement : MonoBehaviour
             transform.position = pos;
             //Debug.Log("bia payin dozd naan");
         }
+        TrackGroundMovement(from, rolled);
     }
 }

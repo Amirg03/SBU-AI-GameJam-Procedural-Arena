@@ -70,7 +70,9 @@ namespace BigRookGames.Weapons
         /// Also creates an instance of the audioSource so that multiple shots are not overlapped on the same audio source.
         /// Insert projectile code in this function.
         /// </summary>
-        public void FireWeapon()
+        public void FireWeapon() => FireWeapon(true);
+
+        public void FireWeapon(bool playSound)
         {
             // --- Keep track of when the weapon is being fired ---
             timeLastFired = Time.time;
@@ -92,7 +94,7 @@ namespace BigRookGames.Weapons
             }
 
             // --- Handle Audio ---
-            if (source != null)
+            if (playSound && source != null)
             {
                 // --- Sometimes the source is not attached to the weapon for easy instantiation on quick firing weapons like machineguns, 
                 // so that each shot gets its own audio source, but sometimes it's fine to use just 1 source. We don't want to instantiate 

@@ -31,8 +31,12 @@ internal sealed class ArenaGroundLayout
     private readonly float cellSize;
     private readonly Bounds lakeBounds;
     private readonly float lakeReach;
+    private readonly Bounds largeLakeFootprint;
+    private readonly float largeLakeChance;
+    private readonly float largeRegionSize;
 
-    internal ArenaGroundLayout(int seed, float cellSize, Bounds lakeBounds)
+    internal ArenaGroundLayout(int seed, float cellSize, Bounds lakeBounds,
+                               Bounds largeLakeFootprint, float largeLakeChance)
     {
         this.seed = unchecked((uint)seed);
         this.cellSize = cellSize;
@@ -40,6 +44,9 @@ internal sealed class ArenaGroundLayout
         var edge = new Vector2(Mathf.Abs(lakeBounds.center.x) + lakeBounds.extents.x,
                                Mathf.Abs(lakeBounds.center.z) + lakeBounds.extents.z);
         lakeReach = edge.magnitude * cellSize / 15f * 1.03f + 0.35f;
+        this.largeLakeFootprint = largeLakeFootprint;
+        this.largeLakeChance = Mathf.Clamp01(largeLakeChance);
+        largeRegionSize = Mathf.Max(cellSize * 3f, Mathf.Max(largeLakeFootprint.size.x, largeLakeFootprint.size.z) + 2f);
     }
 
     internal Vector2Int CellAt(Vector3 p) =>
@@ -53,11 +60,52 @@ internal sealed class ArenaGroundLayout
         int slot = (4 * local + (int)(Hash(gx, gz, seed) % 9)) % 9;
         var kind = slot == 0 ? Habitat.Lake :
             slot == 1 || slot == 5 || slot == 8 ? Habitat.Clay : Habitat.Meadow;
-        return new Patch(kind, cell, Hash(cell.x, cell.y, seed ^ 0x36a98f1bu), cellSize);
+        uint bits = Hash(cell.x, cell.y, seed ^ 0x36a98f1bu);
+        var patch = new Patch(kind, cell, bits, cellSize);
+        if (kind == Habitat.Lake && OverlapsLargeLake(PatchBounds(lakeBounds, patch)))
+            return new Patch(Habitat.Meadow, cell, bits, cellSize);
+        return patch;
     }
+
+    internal Vector2Int LargeRegionAt(Vector3 point) =>
+        new(Mathf.FloorToInt(point.x / largeRegionSize), Mathf.FloorToInt(point.z / largeRegionSize));
+
+    internal bool TryGetLargeLake(Vector2Int region, out Bounds footprint)
+    {
+        footprint = largeLakeFootprint;
+        // The four regions touching the player spawn stay clear of large lakes.
+        if (largeLakeChance <= 0f || (region.x >= -1 && region.x <= 0 && region.y >= -1 && region.y <= 0))
+            return false;
+        uint roll = Hash(region.x, region.y, seed ^ 0xcda7307fu);
+        if ((roll >> 8) / 16777216f >= largeLakeChance) return false;
+        footprint.center = new Vector3((region.x + .5f) * largeRegionSize,
+                                       largeLakeFootprint.center.y,
+                                       (region.y + .5f) * largeRegionSize);
+        return true;
+    }
+
+    internal bool OverlapsLargeLake(Bounds footprint)
+    {
+        if (largeLakeChance <= 0f) return false;
+        Vector2Int first = LargeRegionAt(footprint.min);
+        Vector2Int last = LargeRegionAt(footprint.max);
+        for (int z = first.y; z <= last.y; z++)
+            for (int x = first.x; x <= last.x; x++)
+                if (TryGetLargeLake(new Vector2Int(x, z), out Bounds lake) && OverlapsXZ(footprint, lake))
+                    return true;
+        return false;
+    }
+
+    internal static bool OverlapsXZ(Bounds a, Bounds b) =>
+        a.min.x <= b.max.x && a.max.x >= b.min.x &&
+        a.min.z <= b.max.z && a.max.z >= b.min.z;
+
+    internal static Bounds PatchBounds(Bounds bounds, Patch patch) =>
+        TransformBounds(bounds, Matrix4x4.TRS(patch.Center, patch.Rotation, Vector3.one * patch.Scale));
 
     internal bool OverlapsLake(Bounds prop)
     {
+        if (OverlapsLargeLake(prop)) return true;
         // Check the whole footprint against neighboring cells, including ponds that
         // have not streamed in yet. The lake mesh bounds include the bank and reeds.
         var margin = new Vector3(lakeReach, 0, lakeReach);
@@ -68,8 +116,7 @@ internal sealed class ArenaGroundLayout
             {
                 Patch patch = At(new Vector2Int(x, z));
                 if (patch.Kind != Habitat.Lake) continue;
-                var pose = Matrix4x4.TRS(patch.Center, patch.Rotation, Vector3.one * patch.Scale);
-                var lake = TransformBounds(lakeBounds, pose);
+                var lake = PatchBounds(lakeBounds, patch);
                 if (prop.min.x <= lake.max.x + .35f && prop.max.x >= lake.min.x - .35f &&
                     prop.min.z <= lake.max.z + .35f && prop.max.z >= lake.min.z - .35f) return true;
             }
@@ -86,8 +133,10 @@ internal sealed class ArenaGroundLayout
         Vector2Int origin = CellAt(position);
         Vector3 closest = position;
         float distance = float.PositiveInfinity;
-        for (int z = -1; z <= 1; z++)
-            for (int x = -1; x <= 1; x++)
+        int searchRadius = OverlapsLargeLake(new Bounds(position, size))
+            ? Mathf.CeilToInt(largeRegionSize / cellSize) : 1;
+        for (int z = -searchRadius; z <= searchRadius; z++)
+            for (int x = -searchRadius; x <= searchRadius; x++)
             {
                 Patch patch = At(origin + new Vector2Int(x, z));
                 if (patch.Kind == Habitat.Lake) continue;

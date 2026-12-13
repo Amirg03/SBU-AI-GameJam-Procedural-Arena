@@ -1,0 +1,385 @@
+newmtl Water_Deep
+Kd 0.06500 0.36000 0.46000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Water_Mid
+Kd 0.07500 0.46000 0.54000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Water_Shallow
+Kd 0.12000 0.59000 0.61000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Water_Edge
+Kd 0.27000 0.68000 0.65000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Grass_0
+Kd 0.28050 0.40800 0.16150
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Grass_1
+Kd 0.30030 0.43680 0.17290
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Grass_2
+Kd 0.32010 0.46560 0.18430
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Grass_3
+Kd 0.33990 0.49440 0.19570
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Grass_4
+Kd 0.35970 0.52320 0.20710
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Grass_5
+Kd 0.37950 0.55200 0.21850
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Sand_0
+Kd 0.60300 0.48600 0.27900
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Sand_1
+Kd 0.63650 0.51300 0.29450
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Sand_2
+Kd 0.67000 0.54000 0.31000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Sand_3
+Kd 0.70350 0.56700 0.32550
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Sand_4
+Kd 0.73700 0.59400 0.34100
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Rock_0
+Kd 0.33200 0.35690 0.35690
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Rock_1
+Kd 0.35920 0.38614 0.38614
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Rock_2
+Kd 0.38640 0.41538 0.41538
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Rock_3
+Kd 0.41360 0.44462 0.44462
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Rock_4
+Kd 0.44080 0.47386 0.47386
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Rock_5
+Kd 0.46800 0.50310 0.50310
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Moss_0
+Kd 0.33300 0.43200 0.17100
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Moss_1
+Kd 0.35767 0.46400 0.18367
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Moss_2
+Kd 0.38233 0.49600 0.19633
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Moss_3
+Kd 0.40700 0.52800 0.20900
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Bark_0
+Kd 0.28000 0.20125 0.11375
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Bark_1
+Kd 0.30667 0.22042 0.12458
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Bark_2
+Kd 0.33333 0.23958 0.13542
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Bark_3
+Kd 0.36000 0.25875 0.14625
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pine_0
+Kd 0.17160 0.31200 0.12480
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pine_1
+Kd 0.19096 0.34720 0.13888
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pine_2
+Kd 0.21032 0.38240 0.15296
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pine_3
+Kd 0.22968 0.41760 0.16704
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pine_4
+Kd 0.24904 0.45280 0.18112
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pine_5
+Kd 0.26840 0.48800 0.19520
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Reed_0
+Kd 0.28800 0.42400 0.14400
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Reed_1
+Kd 0.32400 0.47700 0.16200
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Reed_2
+Kd 0.36000 0.53000 0.18000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Reed_3
+Kd 0.39600 0.58300 0.19800
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Reed_4
+Kd 0.43200 0.63600 0.21600
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Lily_0
+Kd 0.36960 0.52800 0.16720
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Lily_1
+Kd 0.40320 0.57600 0.18240
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Lily_2
+Kd 0.43680 0.62400 0.19760
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Lily_3
+Kd 0.47040 0.67200 0.21280
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Foam
+Kd 0.66000 0.88000 0.84000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Ripples
+Kd 0.28000 0.66000 0.69000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Cascade_0
+Kd 0.21060 0.53460 0.59130
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Cascade_1
+Kd 0.24353 0.61820 0.68377
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Cascade_2
+Kd 0.27647 0.70180 0.77623
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Cascade_3
+Kd 0.30940 0.78540 0.86870
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Cattail
+Kd 0.48000 0.28000 0.12000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Petal_Pink
+Kd 0.96000 0.44000 0.53000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Petal_Cream
+Kd 0.96000 0.87000 0.61000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Petal_Blue
+Kd 0.44000 0.74000 0.92000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+
+newmtl Pollen
+Kd 0.98000 0.73000 0.21000
+Ka 0.1 0.1 0.1
+Ks 0.04 0.04 0.04
+Ns 16
+illum 2
+

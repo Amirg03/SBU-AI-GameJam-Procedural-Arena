@@ -14,6 +14,7 @@ public sealed class EmberPickup : MonoBehaviour
         item.transform.SetPositionAndRotation(ground, rotation);
         var pickup = item.AddComponent<EmberPickup>();
         pickup.reward = prefab;
+        ArenaSound.Play(ArenaCue.Drop,ground,.3f,.15f,2);
         pickup.pivot = new GameObject("Hover").transform;
         pickup.pivot.SetParent(item.transform, false);
         pickup.pivot.localPosition = Vector3.up * 1.15f;
@@ -45,6 +46,7 @@ public sealed class EmberPickup : MonoBehaviour
         var player = other.GetComponentInParent<PlayerShooting>();
         if (player == null || !player.CollectEmberProjector(reward)) return;
         collected = true;
+        ArenaSound.Signal(ArenaCue.Collect,.35f);
         Destroy(gameObject);
     }
 }

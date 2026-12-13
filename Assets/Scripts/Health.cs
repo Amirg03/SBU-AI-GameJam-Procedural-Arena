@@ -49,9 +49,21 @@ public class Health : MonoBehaviour, IDamageable
     }
     public void TakeDamage(float amount, Vector3 hitPoint, Vector3 hitNormal, bool isCritical)
     {
+        if (amount > 0f && currentHealth > 0f)
+        {
+            ArenaSound.Play(ArenaCue.Flesh, hitPoint, .36f);
+            if (isCritical) ArenaSound.Signal(ArenaCue.Crit, .23f);
+            if (amount < currentHealth && TryGetComponent(out EnemyController wounded))
+                ArenaSound.Vocal(wounded, ArenaCue.Flinch, .52f, .18f, 2);
+        }
         TakeDamage(amount);
-        if (amount > 0f && currentHealth > 0f && TryGetComponent(out MireWardenVisual zombie))
-            zombie.ReactToShot(hitPoint, hitNormal, isCritical);
+        if (amount > 0f && currentHealth > 0f)
+        {
+            if (TryGetComponent(out MireWardenVisual zombie))
+                zombie.ReactToShot(hitPoint, hitNormal, isCritical);
+            else if (TryGetComponent(out EnemyController enemy))
+                enemy.PlayHitAnimation();
+        }
         _hitEffect.PlayHitEffect(amount, isCritical);
     }
 
@@ -70,6 +82,15 @@ public class Health : MonoBehaviour, IDamageable
         // اگر پلیر یا یار مرد هم لاگ بده
         Debug.Log(gameObject.name + " was destroyed.");
 
+        if (TryGetComponent(out EnemyController fallen))
+            ArenaSound.Vocal(fallen, ArenaCue.Death, .48f, .22f, 2);
+        if (TryGetComponent(out MireWardenVisual visual))
+            visual.BeginDeath();
+        if (TryGetComponent(out EnemyController mirecap) && mirecap.voiceKind == EnemyController.VoiceKind.Mirecap)
+        {
+            var presentation = GetComponentInChildren<MirecapPresentation>();
+            if (presentation) presentation.PlayDeath();
+        }
         Destroy(gameObject);
     }
 

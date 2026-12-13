@@ -126,6 +126,7 @@ public class ExperienceManager : MonoBehaviour
             _currentExperience -= RequiredExperienceForNextLevel;
             _currentLevel++;
             LevelChanged?.Invoke(_currentLevel);
+            ArenaSound.Signal(ArenaCue.Level,.36f);
             LevelUp?.Invoke(_currentLevel);
         }
 

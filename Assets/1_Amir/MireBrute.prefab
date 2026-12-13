@@ -451,6 +451,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyController
   type: 0
   alwaysPursuePlayer: 1
+  voiceKind: 1
   bulletPrefab: {fileID: 0}
   firePoint: {fileID: 0}
   meleeDamage: 15

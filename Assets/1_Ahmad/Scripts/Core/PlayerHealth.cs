@@ -56,6 +56,8 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (dmg <= 0f)
             return;
 
+        ArenaSound.Signal(ArenaCue.Hurt,.47f);
+        ArenaSound.Play(ArenaCue.Contact,transform.position,.25f,.18f,2);
         currentHealth = Mathf.Max(0f, currentHealth - dmg);
         UpdateUI();
 
@@ -92,6 +94,7 @@ public class PlayerHealth : MonoBehaviour, IDamageable
         if (IsDead == false)
             currentHealth = 0f;
 
+        ArenaSound.PlayerDied();
         Died?.Invoke(this);
 
         if (_destroyOnDeath)

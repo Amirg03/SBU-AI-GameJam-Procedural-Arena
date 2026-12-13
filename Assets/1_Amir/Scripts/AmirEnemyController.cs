@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class AmirEnemyController : MonoBehaviour
 {
@@ -13,7 +14,10 @@ public class AmirEnemyController : MonoBehaviour
     [SerializeField] private GameObject heavyPrefab;
     [SerializeField] private GameObject runnerPrefab;
     [SerializeField] private GameObject openingEnemy;
+    private GameObject mirecapPrefab;
     [SerializeField] private ArenaGroundscape groundscape;
+    public ArenaGroundscape Groundscape => groundscape;
+    private PlayerMovement player;
 
     [Header("Waves")]
     [Tooltip("Enemies per wave. Example: 2,4,5,6. If empty, uses auto growth.")]
@@ -30,6 +34,16 @@ public class AmirEnemyController : MonoBehaviour
     private readonly List<GameObject> aliveEnemies = new List<GameObject>();
     private int currentWaveIndex = 0;
     private bool spawningWave = false;
+
+    private void Awake()
+    {
+        if (groundscape) gameObject.AddComponent<MirecapWall>().Initialize(groundscape);
+        mirecapPrefab = Resources.Load<GameObject>("ArenaEnemies/Mirecap");
+        if (openingEnemy && mirecapPrefab && openingEnemy.name.StartsWith("Mirecap") &&
+            openingEnemy.TryGetComponent(out EnemyController openingController))
+            openingController.voiceKind = EnemyController.VoiceKind.Mirecap;
+        if (!GetComponent<ArenaSound>()) gameObject.AddComponent<ArenaSound>();
+    }
 
     private void Start()
     {
@@ -48,6 +62,7 @@ public class AmirEnemyController : MonoBehaviour
         // If wave finished, spawn next wave
         if (!spawningWave && aliveEnemies.Count == 0)
         {
+            ArenaSound.Wave(false);
             spawningWave = true;
             StartCoroutine(SpawnNextWaveAfterDelay());
         }
@@ -79,6 +94,7 @@ public class AmirEnemyController : MonoBehaviour
 
         int count = GetEnemyCountForWave(waveIndex);
 
+        if (count > 0) ArenaSound.Wave(true);
         int firstSlot = 0;
         if (waveIndex == 0 && openingEnemy != null && openingEnemy.activeInHierarchy && count > 0)
         {
@@ -91,10 +107,20 @@ public class AmirEnemyController : MonoBehaviour
         int runnerRemaining = runnerPrefab && waveIndex >= 1
             ? Mathf.Clamp(1 + waveIndex / 4, 0, count - firstSlot - heavyRemaining)
             : 0;
+        int freeSlots = Mathf.Max(0, count - firstSlot - heavyRemaining - runnerRemaining - 1);
+        int mirecapRemaining = mirecapPrefab && waveIndex >= 2
+            ? Mathf.Min(1 + waveIndex / 6, freeSlots)
+            : 0;
+        if (waveIndex > 0 && !player)
+        {
+            var target = GameObject.FindGameObjectWithTag("Player");
+            if (target) player = target.GetComponent<PlayerMovement>();
+        }
+        Vector3 movement = Vector3.zero;
+        bool tryFront = waveIndex > 0 && player && player.TryGetStraightMovement(2f, out movement);
         for (int i = firstSlot; i < count; i++)
         {
             Pose spawn = PickSpawnPose();
-
             // Draw without replacement so the mix is stable but the slots vary.
             int draw = Random.Range(0, count - i);
             GameObject prefab = enemyPrefab;
@@ -108,11 +134,46 @@ public class AmirEnemyController : MonoBehaviour
                 prefab = runnerPrefab;
                 runnerRemaining--;
             }
+            else if (draw < heavyRemaining + runnerRemaining + mirecapRemaining)
+            {
+                prefab = mirecapPrefab;
+                mirecapRemaining--;
+            }
+            if (i == firstSlot && tryFront && TryFrontSpawn(prefab, movement.normalized, out Pose front))
+                spawn = front;
             GameObject enemy = Instantiate(prefab, spawn.position, spawn.rotation);
             aliveEnemies.Add(enemy);
         }
 
         Debug.Log($"[EnemyController] Spawned wave {waveIndex + 1} with {count} enemies.");
+    }
+
+    private bool TryFrontSpawn(GameObject prefab, Vector3 heading, out Pose pose)
+    {
+        pose = default;
+        if (!prefab.TryGetComponent(out NavMeshAgent agent)) return false;
+        var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+        Vector3 target = player.transform.position;
+        if (!NavMesh.SamplePosition(target, out var destination, 1f, filter)) return false;
+        float best = float.PositiveInfinity;
+        var path = new NavMeshPath();
+        int obstacles = LayerMask.GetMask("Default", "Obstacle", "big", "small", "SupplyCrate", "Enemy");
+        Physics.SyncTransforms();
+        foreach (var marker in spawnPoints)
+        {
+            if (!marker || !NavMesh.SamplePosition(marker.position, out var spawn, 1f, filter)) continue;
+            Vector3 offset = Vector3.ProjectOnPlane(spawn.position - target, Vector3.up);
+            float range = offset.sqrMagnitude;
+            if (range < 64f || range >= best || Vector3.Dot(offset.normalized, heading) < .7f) continue;
+            float width = agent.radius * 2f + .5f;
+            if (groundscape && groundscape.OverlapsLake(new Bounds(spawn.position, new Vector3(width, 0f, width)))) continue;
+            if (Physics.CheckSphere(spawn.position + Vector3.up * .8f, width * .5f, obstacles, QueryTriggerInteraction.Ignore)) continue;
+            if (!NavMesh.CalculatePath(spawn.position, destination.position, filter, path) ||
+                path.status != NavMeshPathStatus.PathComplete) continue;
+            pose = new Pose(spawn.position, marker.rotation);
+            best = range;
+        }
+        return best < float.PositiveInfinity;
     }
 
     private Pose PickSpawnPose()

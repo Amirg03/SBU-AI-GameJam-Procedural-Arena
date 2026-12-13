@@ -54,11 +54,13 @@ public sealed class SupplyCrate : MonoBehaviour, IDamageable
         remainingHealth -= amount;
         if (remainingHealth > 0f)
         {
+            ArenaSound.Play(ArenaCue.Crate,hitPoint,.4f);
             recoil = StartCoroutine(Rock(inward));
             return;
         }
 
         broken = true;
+        ArenaSound.Play(ArenaCue.Break,transform.position,.52f,.16f,2);
         GetComponent<BoxCollider>().enabled = false;
         EmberPickup.Drop(reward, transform.position, transform.rotation);
         StartCoroutine(BreakApart(inward));

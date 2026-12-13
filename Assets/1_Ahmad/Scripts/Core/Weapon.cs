@@ -125,7 +125,8 @@ public class Weapon : MonoBehaviour
             _animator.SetFloat("AttackSpeed", animationSpeedMultiplier);
         }
 
-        _gunfireController.FireWeapon();
+        _gunfireController.FireWeapon(!ArenaSound.Current);
+        ArenaSound.Play(ArenaCue.Shot, transform.position, .50f, .045f, 2, false);
 
         if (_useBulletPrefab)
         {
@@ -210,6 +211,7 @@ public class Weapon : MonoBehaviour
             damageable.TakeDamage(finalDamage, hit.point, hit.normal, isCritical);
             return;
         }
+        ArenaSound.Impact(hit.collider, hit.point);
     }
 
     private float ComputeDamage(out bool isCritical)

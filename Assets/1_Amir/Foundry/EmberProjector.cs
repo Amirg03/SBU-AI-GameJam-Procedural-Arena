@@ -54,9 +54,11 @@ public sealed class EmberProjector : MonoBehaviour
         if (!jet.enabled)
         {
             jet.enabled = true;
+            ArenaSound.Play(ArenaCue.Ignite, transform.position,.38f,.2f,2,false);
             if (burner) burner.Play();
         }
 
+        if (burner && ArenaSound.Current) burner.volume = .29f * ArenaSound.Current.EffectsVolume;
         // The modeled origin is the opening at the front of the held weapon.
         var ray = new Ray(transform.position, aim.direction);
         float previousFront = front;
@@ -129,6 +131,7 @@ public sealed class EmberProjector : MonoBehaviour
         FlushDamage();
         animationTime = 0f;
         front = 0f;
+        if (jet && jet.enabled) ArenaSound.Play(ArenaCue.Extinguish, transform.position,.25f,.2f,2,false);
         if (jet) jet.enabled = false;
         if (burner && burner.isPlaying) burner.Stop();
     }
@@ -148,12 +151,13 @@ public sealed class EmberProjector : MonoBehaviour
         jetProperties = new MaterialPropertyBlock();
         jet.shadowCastingMode = ShadowCastingMode.Off;
         jet.receiveShadows = false;
+        if (ArenaSound.Current) flameLoop = ArenaSound.Current.FlameLoop;
         if (flameLoop)
         {
             burner = nozzle.AddComponent<AudioSource>();
             burner.playOnAwake = false;
             burner.loop = true;
-            burner.spatialBlend = 1f;
+            burner.spatialBlend = ArenaSound.Current ? 0f : 1f;
             burner.dopplerLevel = 0f;
             burner.clip = flameLoop;
         }

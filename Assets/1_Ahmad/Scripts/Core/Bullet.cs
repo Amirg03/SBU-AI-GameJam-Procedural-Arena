@@ -82,6 +82,7 @@ public class Bullet : MonoBehaviour
         {
             damageable.TakeDamage(_damage, hitPoint, hitNormal, _isCritical);
         }
+        else ArenaSound.Impact(other, hitPoint);
 
         Destroy(gameObject);
     }

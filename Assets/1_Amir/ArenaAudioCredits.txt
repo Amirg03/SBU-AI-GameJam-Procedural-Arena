@@ -1,0 +1,22 @@
+Arena enemy, rifle and fire recordings
+
+The following sources are published under CC0 1.0.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+artisticdude — Zombies Sound Pack
+https://opengameart.org/content/zombies-sound-pack
+
+Ogrebane — Monster Sound Effects Pack
+https://opengameart.org/content/monster-sound-effects-pack
+
+ArcadeParty — Zombie / Skeleton / Monster Voice Effects
+https://opengameart.org/content/zombie-skeleton-monster-voice-effects
+
+kurt — Gunshots (22 Magnum)
+https://opengameart.org/content/gunshots
+
+PagDev — Fireplace Sound loop
+https://opengameart.org/content/fireplace-sound-loop
+
+Arena edits include take selection, timing, filtering, level matching, crossfades and layering.
+The rifle mix also uses the project's existing BigRookGames SFX_Assault Single Shot, from Stylized Weapon Pack. This layer retains its original license.
